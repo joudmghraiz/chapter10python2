@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 10: Object-Oriented Programming — 100-Question Interactive Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .option-card {
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.22s ease-out forwards;
+    }
+    /* Custom subtle scrollbar for the 100-question navigator */
+    .nav-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .nav-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .nav-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-600 selection:text-white">
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-mono font-bold text-sm shadow-sm shrink-0">
+          Ch10
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
+              Chapter 10: Object-Oriented Programming Quiz
+            </h1>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+              Python 2 &bull; 100 MCQs
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Classes, @property, Name Mangling, Inheritance, Polymorphism, Operator Overloading, Dataclasses, doctest &amp; LEGB
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button
+          id="shuffleBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300 dark:hover:border-indigo-800 transition text-xs sm:text-sm font-semibold flex items-center gap-1.5"
+          title="Toggle Question Order Shuffle"
+        >
+          <span>&#8646;</span>
+          <span id="shuffleBtnLabel">Shuffle: Off</span>
+        </button>
+        <button
+          id="resultsSummaryBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition text-xs sm:text-sm font-semibold flex items-center gap-1.5"
+          title="View Detailed Results Breakdown"
+        >
+          <span>&#9776;</span>
+          <span>Summary</span>
+        </button>
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle color theme"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition text-sm font-medium"
+          title="Toggle Light / Dark Mode"
+        >
+          <span id="themeIcon" class="block leading-none">&#9790;</span>
+        </button>
+        <button
+          id="restartBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-800 transition text-xs sm:text-sm font-semibold flex items-center gap-1.5"
+        >
+          <span>&#8635;</span>
+          <span>Restart</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800">
+      <div
+        id="progressBarFill"
+        class="h-full bg-indigo-600 transition-all duration-300 ease-out"
+        style="width: 0%"
+      ></div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Top Stats & Topic Filters -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Current Score</span>
+            <div class="flex items-baseline gap-2 mt-0.5 flex-wrap">
+              <span id="scoreValue" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0</span>
+              <span id="scoreMax" class="text-sm font-semibold text-slate-500 dark:text-slate-400">/ 100</span>
+              <span id="accuracyBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                0% acc
+              </span>
+              <span id="streakBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70">
+                Streak: 0 (Best: 0)
+              </span>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Answered</span>
+            <p id="answeredCountText" class="text-base font-bold text-slate-800 dark:text-slate-200 mt-0.5">
+              0 of 100
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span id="filterStatusLabel">Topic: All (0/100 correct in view)</span>
+            <span id="progressPercentLabel">0% Answered</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div
+              id="innerProgressBar"
+              class="h-full bg-gradient-to-r from-indigo-600 to-violet-500 rounded-full transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Filter by Topic &amp; Review Mode
+          </span>
+          <div class="flex items-center gap-3">
+            <button
+              id="reviewIncorrectFilterBtn"
+              type="button"
+              class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-800/80 bg-rose-50/70 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition"
+            >
+              Review Incorrect (<span id="incorrectTotalCount">0</span>)
+            </button>
+            <span id="filteredQuestionRangeText" class="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+              0/100 answered in view
+            </span>
+          </div>
+        </div>
+        <div id="topicFilterContainer" class="flex flex-wrap gap-2" role="group" aria-label="Topic filters"></div>
+      </div>
+    </section>
+
+    <!-- Final Results Summary Screen / Modal Panel -->
+    <section
+      id="resultsModal"
+      class="hidden mb-6 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 p-5 sm:p-7 shadow-md animate-fade-in"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-600 text-white mb-2">
+            Performance Summary &amp; Category Breakdown
+          </span>
+          <h2 id="summaryHeadline" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            Your Chapter 10 OOP Progress
+          </h2>
+          <p id="summarySubtext" class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+            Detailed accuracy across all five Python OOP exam categories.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            id="summaryReviewIncorrectBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition"
+          >
+            Review Incorrect Questions
+          </button>
+          <button
+            id="closeSummaryBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold transition"
+          >
+            Back to Quiz
+          </button>
+        </div>
+      </div>
+
+      <!-- High-Level KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3.5 border border-slate-200/70 dark:border-slate-700/70">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Total Score</span>
+          <p id="kpiTotalScore" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">0 / 100</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3.5 border border-slate-200/70 dark:border-slate-700/70">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Accuracy</span>
+          <p id="kpiAccuracy" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0%</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3.5 border border-slate-200/70 dark:border-slate-700/70">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Incorrect</span>
+          <p id="kpiIncorrect" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3.5 border border-slate-200/70 dark:border-slate-700/70">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Best Streak</span>
+          <p id="kpiBestStreak" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Category Breakdown Bars -->
+      <div id="categoryBreakdownGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- Main Quiz Layout -->
+    <div id="quizWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-xs">
+        <div id="emptyFilterState" class="hidden py-12 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center text-xl font-bold mb-3">
+            &#10003;
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">No Incorrect Questions Found</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+            You currently have zero missed questions in this filter. Switch back to "All" to continue practicing!
+          </p>
+          <button
+            id="resetFilterToAllBtn"
+            type="button"
+            class="mt-4 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition"
+          >
+            Show All 100 Questions
+          </button>
+        </div>
+
+        <div id="questionCard" class="animate-fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                id="qNumberBadge"
+                class="text-xs font-bold px-3 py-1 rounded-lg bg-slate-900 text-white dark:bg-indigo-600"
+              >
+                Question #1
+              </span>
+              <span
+                id="qTopicBadge"
+                class="text-xs font-semibold px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70"
+              >
+                Topic
+              </span>
+            </div>
+            <span id="qAnsweredStatus" class="text-xs font-semibold text-slate-400 dark:text-slate-500">
+              Unanswered
+            </span>
+          </div>
+
+          <h2
+            id="qPromptText"
+            class="text-base sm:text-lg font-bold leading-snug text-slate-900 dark:text-white mb-3"
+          >
+            Question prompt
+          </h2>
+
+          <div id="qCodeContainer" class="hidden mb-5">
+            <pre class="rounded-xl bg-slate-900 dark:bg-slate-950 text-slate-100 p-4 text-xs sm:text-sm overflow-x-auto border border-slate-800 leading-relaxed"><code id="qCodeBlock"></code></pre>
+          </div>
+
+          <div id="optionsContainer" class="space-y-3 my-5" role="radiogroup" aria-label="Answer choices"></div>
+
+          <div
+            id="feedbackBox"
+            class="hidden rounded-xl border p-4 sm:p-5 mt-5 animate-fade-in"
+            role="status"
+            aria-live="polite"
+          >
+            <div class="flex items-start gap-3">
+              <span
+                id="feedbackIcon"
+                class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold shrink-0 mt-0.5"
+              ></span>
+              <div class="min-w-0 flex-1">
+                <p id="feedbackHeading" class="text-sm font-bold"></p>
+                <p id="feedbackExplanation" class="text-sm leading-relaxed mt-1 text-slate-700 dark:text-slate-300"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-100 dark:border-slate-800">
+            <button
+              id="prevBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-sm font-semibold transition flex items-center gap-1.5"
+            >
+              <span>&larr;</span>
+              <span>Previous</span>
+            </button>
+
+            <span id="positionIndicator" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              1 / 100
+            </span>
+
+            <button
+              id="nextBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:pointer-events-none text-sm font-semibold shadow-xs transition flex items-center gap-1.5"
+            >
+              <span>Next</span>
+              <span>&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: 100-Question Navigator Grid -->
+      <aside class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Question Navigator</h3>
+          <span id="navCountBadge" class="text-xs font-semibold text-slate-500 dark:text-slate-400">100 Qs</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-indigo-600 inline-block"></span> Current
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Correct
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> Incorrect
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-slate-200 dark:bg-slate-700 inline-block"></span> Open
+          </span>
+        </div>
+
+        <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-1.5 max-h-[420px] overflow-y-auto pr-1 nav-scroll"></div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 leading-relaxed">
+          Shortcuts: <kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">1</kbd>–<kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">4</kbd> or <kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">A</kbd>–<kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">D</kbd> to answer, <kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">&larr;</kbd> / <kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">&rarr;</kbd> to navigate.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const TOPICS = [
+      { id: 'ALL', label: 'All' },
+      { id: 'CLASSES_PROPS', label: 'Classes & Properties' },
+      { id: 'ENCAPSULATION_MANGLING', label: 'Encapsulation & Name Mangling' },
+      { id: 'INHERITANCE_POLY', label: 'Inheritance & Polymorphism' },
+      { id: 'OPERATOR_OVERLOAD', label: 'Operator Overloading' },
+      { id: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB', label: 'NamedTuples, Dataclasses, Doctest & LEGB' },
+    ];
+
+    /**
+     * 100 distinct, accurate Python 3 OOP questions grounded in Chapter 10
+     * and the provided Python 2 notebook & source files.
+     * answerIndex: 0 = A, 1 = B, 2 = C, 3 = D
+     */
+    const QUESTIONS = [
+      // =========================================================================
+      // CATEGORY 1: Classes & Properties (Questions 1 - 22)
+      // =========================================================================
+      {
+        id: 1,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'Which special method does Python invoke to initialize a newly created object\'s attributes?',
+        options: ['__new__', '__init__', '__str__', '__call__'],
+        answerIndex: 1,
+        explanation: 'After allocating an object, Python calls __init__(self, ...) to initialize its instance attributes.',
+      },
+      {
+        id: 2,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What happens if __init__ explicitly returns a non-None value such as an integer or string?',
+        code: 'class Box:\n    def __init__(self, w):\n        self.w = w\n        return w\n\nb = Box(5)',
+        options: [
+          'b is assigned the returned value w instead of a Box instance',
+          'Python ignores the return value silently',
+          'Python raises TypeError: __init__() should return None',
+          'Python raises SyntaxError at class definition time',
+        ],
+        answerIndex: 2,
+        explanation: '__init__ is an initializer, not a factory; returning anything other than None raises TypeError.',
+      },
+      {
+        id: 3,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What is the role of the first parameter (conventionally named self) in an instance method?',
+        options: [
+          'It refers to the class object itself rather than the instance',
+          'It refers to the specific instance on which the method was invoked',
+          'It is a reserved Python keyword required by the parser',
+          'It stores the return value of the previous method call',
+        ],
+        answerIndex: 1,
+        explanation: 'When calling obj.method(arg), Python passes obj automatically as the first argument (self) referencing that instance.',
+      },
+      {
+        id: 4,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'In object-oriented design, what does composition ("has-a" relationship) represent?',
+        options: [
+          'A subclass inheriting methods from a base class',
+          'A class containing references to objects of other classes as attributes',
+          'Overloading arithmetic operators like + and -',
+          'Hiding attributes with double leading underscores',
+        ],
+        answerIndex: 1,
+        explanation: 'Composition ("has-a") means an object holds references to other objects as attributes (for example, Account holding a str name and a Decimal balance, or Deck holding Card objects).',
+      },
+      {
+        id: 5,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'In account.py, why is decimal.Decimal used instead of float for account balances and monetary amounts?',
+        code: 'from decimal import Decimal\nacc = Account("John Green", Decimal("50.00"))',
+        options: [
+          'Decimal uses less memory than integers',
+          'float cannot represent many base-10 fractions accurately, causing binary floating-point rounding errors',
+          'Decimal automatically formats currency symbols like $ and €',
+          'float values cannot be stored as object attributes',
+        ],
+        answerIndex: 1,
+        explanation: 'Binary floating-point numbers (float) approximate many decimal fractions (like 0.1), whereas Decimal preserves exact decimal representation for financial calculations.',
+      },
+      {
+        id: 6,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'In account.py, what happens when account1.withdraw(Decimal("100.00")) is called on an Account whose balance is Decimal("50.00")?',
+        options: [
+          'Balance becomes Decimal("-50.00")',
+          'Balance remains Decimal("50.00") and None is returned',
+          'ValueError is raised with message "amount must be <= to balance."',
+          'TypeError is raised because Decimal cannot be compared with >',
+        ],
+        answerIndex: 2,
+        explanation: 'Account.withdraw checks if amount > self.balance and raises ValueError(\'amount must be <= to balance.\').',
+      },
+      {
+        id: 7,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What is the output of this code using Account from account.py?',
+        code: 'from decimal import Decimal\nacc = Account("Sara", Decimal("50.00"))\nacc.deposit(Decimal("10.55"))\nacc.withdraw(Decimal("20.00"))\nprint(acc.balance)',
+        options: [
+          'The transaction has been done :) followed by 40.55',
+          '40.55 only',
+          'ValueError: amount must be positive.',
+          '60.55',
+        ],
+        answerIndex: 0,
+        explanation: 'deposit adds 10.55 (to 60.55), withdraw prints "The transaction has been done :)" and subtracts 20.00, leaving 40.55.',
+      },
+      {
+        id: 8,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What is the primary purpose of the @property decorator in Python?',
+        options: [
+          'To make a method static so it does not receive self',
+          'To expose a getter method using attribute-access syntax (obj.attr) while allowing validation or computed logic',
+          'To prevent any subclass from overriding the method',
+          'To automatically serialize the attribute to JSON',
+        ],
+        answerIndex: 1,
+        explanation: '@property lets callers read obj.attr like a data attribute while running a getter method behind the scenes.',
+      },
+      {
+        id: 9,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'Given a @property named hour, what is the exact decorator syntax to define its setter method?',
+        options: ['@setter.hour', '@hour.setter', '@property.hour', '@set(hour)'],
+        answerIndex: 1,
+        explanation: 'Once @property defines def hour(self):, its setter is decorated with @hour.setter on def hour(self, hour):.',
+      },
+      {
+        id: 10,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'How do you create a read-only property in Python?',
+        options: [
+          'Define @property without defining a corresponding @<name>.setter method',
+          'Decorate the attribute with @readonly',
+          'Prefix the property name with __readonly_',
+          'Return a tuple from __init__',
+        ],
+        answerIndex: 0,
+        explanation: 'A property with a @property getter and no @<name>.setter raises AttributeError if code attempts to assign to it.',
+      },
+      {
+        id: 11,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'In timewithproperties.py, why does __init__ assign self.hour = hour rather than self._hour = hour?',
+        code: 'def __init__(self, hour=0, minute=0, second=0):\n    self.hour = hour\n    self.minute = minute\n    self.second = second',
+        options: [
+          'Because self._hour cannot be created inside __init__',
+          'So initialization invokes the @hour.setter validation logic (0 <= hour < 24)',
+          'Because self._hour is a class attribute shared by all Time objects',
+          'To bypass ValueError checks during construction',
+        ],
+        answerIndex: 1,
+        explanation: 'Assigning to self.hour routes through the @hour.setter property so invalid constructor values also raise ValueError.',
+      },
+      {
+        id: 12,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'In timewithproperties.py, what does t.time return and what happens when you assign t.time = (12, 30, 45)?',
+        options: [
+          'Returns a formatted string "12:30:45"; assignment raises AttributeError',
+          'Returns a 3-tuple (hour, minute, second); assignment unpacks the tuple into self.set_time(*time_tuple)',
+          'Returns total seconds as an int; assignment converts seconds back to hours',
+          'Returns a list [hour, minute, second]; assignment mutates it in place',
+        ],
+        answerIndex: 1,
+        explanation: 'The time property getter returns (self.hour, self.minute, self.second), and @time.setter calls self.set_time(*time_tuple).',
+      },
+      {
+        id: 13,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What is the output of str(Time(0, 5, 9)) and str(Time(15, 30, 0)) in timewithproperties.py?',
+        options: [
+          '0:05:09 AM and 15:30:00 PM',
+          '12:05:09 AM and 3:30:00 PM',
+          '12:5:9 AM and 3:30:0 PM',
+          '00:05:09 AM and 03:30:00 PM',
+        ],
+        answerIndex: 1,
+        explanation: 'Time.__str__ formats 12-hour clock time: hour 0 displays as "12" with " AM", hour 15 displays as "3" with " PM", and minutes/seconds are zero-padded to 2 digits.',
+      },
+      {
+        id: 14,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What is the intended difference between __repr__ and __str__ in Python classes?',
+        options: [
+          '__repr__ is only called by print(); __str__ is only called in the interactive console',
+          '__repr__ provides an unambiguous/official string representation (often looking like a constructor call), while __str__ provides a human-readable display string',
+          '__str__ must return bytes, while __repr__ must return str',
+          '__repr__ is inherited from int, while __str__ is inherited from list',
+        ],
+        answerIndex: 1,
+        explanation: '__repr__ is aimed at developers/debugging (and serves as fallback if __str__ is undefined), whereas __str__ is aimed at end-user readability.',
+      },
+      {
+        id: 15,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'If a class defines __repr__ but does NOT define __str__, what does print(obj) output?',
+        code: 'class Tag:\n    def __repr__(self):\n        return "Tag(1)"\n\nprint(Tag())',
+        options: [
+          'Raises TypeError because __str__ is missing',
+          'Prints Tag(1) by falling back to __repr__',
+          'Prints <__main__.Tag object> default memory address',
+          'Prints None',
+        ],
+        answerIndex: 1,
+        explanation: 'When str(obj) or print(obj) is called and __str__ is not overridden, Python automatically falls back to __repr__.',
+      },
+      {
+        id: 16,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What is the output of this test-bank class snippet?',
+        code: 'class KK:\n    def __init__(self):\n        self.x = "old"\n        self.change(self.x)\n    def change(self, var):\n        var = "new"\n\nobj = KK()\nprint(obj.x)',
+        options: ['new', 'old', 'None', 'NameError'],
+        answerIndex: 1,
+        explanation: 'Strings are immutable; reassigning the local parameter var = "new" inside change() rebinds only var, leaving self.x as "old".',
+      },
+      {
+        id: 17,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What bug causes an error when instantiating class A below?',
+        code: 'class A:\n    def __init__(self):\n        self.count = 5\n        self.count = count + 1\n\na = A()',
+        options: [
+          'SyntaxError because count cannot be incremented inside __init__',
+          'NameError because count is not qualified as self.count on the right-hand side',
+          'TypeError because 5 and 1 cannot be added',
+          'AttributeError because count has no @property decorator',
+        ],
+        answerIndex: 1,
+        explanation: 'Inside a method, instance attributes are not in local scope; referencing count without self. raises NameError: name \'count\' is not defined.',
+      },
+      {
+        id: 18,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What happens when instantiating class G with G(b=10)?',
+        code: 'class G:\n    def __init__(self.a=10, b=20):\n        self.a = a\n        self.b = b\n\ng = G(b=10)',
+        options: [
+          'Prints 10',
+          'Prints 20',
+          'SyntaxError due to self.a=10 in the parameter list',
+          'TypeError: unexpected keyword argument b',
+        ],
+        answerIndex: 2,
+        explanation: 'Function parameters cannot contain attribute dot-access like self.a=10; Python raises SyntaxError when compiling the def header.',
+      },
+      {
+        id: 19,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What is the output of this property validation snippet?',
+        code: 'class Temp:\n    def __init__(self, c):\n        self.c = c\n    @property\n    def c(self):\n        return self._c\n    @c.setter\n    def c(self, val):\n        if val < -273:\n            raise ValueError("Too cold")\n        self._c = val\n\nt = Temp(25)\nt.c = -10\nprint(t.c)',
+        options: ['25', '-10', 'ValueError: Too cold', 'AttributeError'],
+        answerIndex: 1,
+        explanation: 'Both 25 and -10 are >= -273, so @c.setter updates self._c to -10 and t.c returns -10.',
+      },
+      {
+        id: 20,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'In the Card and DeckOfCards case study (Section 10.6), how does DeckOfCards.deal_card() track which card to deal next?',
+        options: [
+          'By popping from index 0 of self._deck on every deal',
+          'By maintaining a _current_card index and returning None once all 52 cards have been dealt',
+          'By randomly picking a card with random.choice on every deal',
+          'By deleting the DeckOfCards object after 52 calls',
+        ],
+        answerIndex: 1,
+        explanation: 'DeckOfCards keeps self._current_card (reset to 0 in shuffle()) and returns self._deck[self._current_card - 1] until _current_card reaches NUMBER_OF_CARDS (52), after which it returns None.',
+      },
+      {
+        id: 21,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What happens if a property getter accidentally accesses self.prop instead of self._prop?',
+        code: 'class Bad:\n    @property\n    def x(self):\n        return self.x',
+        options: [
+          'It returns None automatically',
+          'It causes infinite recursion (RecursionError)',
+          'It raises SyntaxError',
+          'It returns 0',
+        ],
+        answerIndex: 1,
+        explanation: 'Reading self.x inside the x getter calls the x getter again indefinitely until RecursionError is raised.',
+      },
+      {
+        id: 22,
+        category: 'CLASSES_PROPS',
+        categoryLabel: 'Classes & Properties',
+        prompt: 'What is the difference between a class attribute and an instance attribute?',
+        code: 'class Dog:\n    species = "Canis"\n    def __init__(self, name):\n        self.name = name',
+        options: [
+          'species is shared across all Dog instances via the class namespace, whereas name is stored per instance',
+          'name is shared across all instances, whereas species is copied into each instance',
+          'Class attributes cannot be read using self.species',
+          'Instance attributes must be declared outside __init__',
+        ],
+        answerIndex: 0,
+        explanation: 'Class attributes live on the class object (Dog.species), whereas instance attributes (self.name) live in each individual instance\'s __dict__.',
+      },
+
+      // =========================================================================
+      // CATEGORY 2: Encapsulation & Name Mangling (Questions 23 - 37)
+      // =========================================================================
+      {
+        id: 23,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'How does Python enforce data hiding for attributes prefixed with a single leading underscore (e.g., _hour)?',
+        options: [
+          'The interpreter blocks all external reads and writes with AccessDeniedError',
+          'It does not enforce access control; _hour is a naming convention signaling "internal use"',
+          'Python encrypts the attribute value in memory',
+          'Only subclasses in the same file can read _hour',
+        ],
+        answerIndex: 1,
+        explanation: 'Python has no strict private keyword; a single leading underscore _ is a strong convention telling client code not to access the attribute directly.',
+      },
+      {
+        id: 24,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'In private.py, how does Python transform the attribute self.__protected_data inside class PrivateClass?',
+        code: 'class PrivateClass:\n    def __init__(self):\n        self.public_data = "public"\n        self._private_data = "private"\n        self.__protected_data = "protected"',
+        options: [
+          'It deletes __protected_data after __init__ finishes',
+          'It name-mangles it to _PrivateClass__protected_data',
+          'It renames it to _protected_data',
+          'It makes it immutable so even methods inside PrivateClass cannot change it',
+        ],
+        answerIndex: 1,
+        explanation: 'Identifiers starting with at least two underscores and ending with at most one underscore undergo name mangling to _ClassName__attrName.',
+      },
+      {
+        id: 25,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'What happens if external code executes print(p.__protected_data) on an instance p of PrivateClass?',
+        options: [
+          'Prints "protected"',
+          'Prints None',
+          'Raises AttributeError: \'PrivateClass\' object has no attribute \'__protected_data\'',
+          'Raises SyntaxError',
+        ],
+        answerIndex: 2,
+        explanation: 'Because Python mangled the name to _PrivateClass__protected_data, accessing p.__protected_data directly raises AttributeError.',
+      },
+      {
+        id: 26,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'Which expression successfully accesses the name-mangled attribute from private.py outside the class?',
+        code: 'p = PrivateClass()',
+        options: [
+          'p.__protected_data',
+          'p._PrivateClass__protected_data',
+          'p._protected_data',
+          'PrivateClass.__protected_data',
+        ],
+        answerIndex: 1,
+        explanation: 'Name mangling prepends _ClassName, so p._PrivateClass__protected_data evaluates to "protected".',
+      },
+      {
+        id: 27,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'What is the primary software-engineering reason Python supports name mangling (__attr)?',
+        options: [
+          'To provide cryptographic security against hackers',
+          'To avoid accidental attribute name collisions between a base class and its subclasses',
+          'To speed up attribute lookup in CPython',
+          'To automatically generate @property getters and setters',
+        ],
+        answerIndex: 1,
+        explanation: 'Name mangling prevents subclasses from unintentionally overriding or clashing with internal attributes of a superclass.',
+      },
+      {
+        id: 28,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'Does Python apply name mangling to special ("dunder") methods like __init__ or __repr__?',
+        options: [
+          'Yes, __init__ becomes _ClassName__init__',
+          'No, names that both begin AND end with two underscores are not name-mangled',
+          'Only if the class inherits from object',
+          'Only when defined inside a @dataclass',
+        ],
+        answerIndex: 1,
+        explanation: 'Name mangling applies only to identifiers with >= 2 leading underscores and <= 1 trailing underscore; dunder names (__init__, __str__) are untouched.',
+      },
+      {
+        id: 29,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'What is the output of this snippet demonstrating name mangling in inheritance?',
+        code: 'class Parent:\n    def __init__(self):\n        self.__x = 1\n    def get_x(self):\n        return self.__x\n\nclass Child(Parent):\n    def __init__(self):\n        super().__init__()\n        self.__x = 2\n\nc = Child()\nprint(c.get_x(), c._Child__x)',
+        options: ['2 2', '1 2', '1 1', 'AttributeError'],
+        answerIndex: 1,
+        explanation: 'Parent stores _Parent__x = 1 (returned by get_x()), while Child stores _Child__x = 2, avoiding any collision.',
+      },
+      {
+        id: 30,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'In commissionemployee.py, which properties are read-only (have @property but no @setter)?',
+        code: 'class CommissionEmployee(object):\n    # properties: first_name, last_name, ssn, gross_sales, commission_rate',
+        options: [
+          'gross_sales and commission_rate',
+          'last_name and ssn',
+          'first_name and last_name',
+          'All five properties are read-only',
+        ],
+        answerIndex: 1,
+        explanation: 'In commissionemployee.py, first_name, gross_sales, and commission_rate have setters, whereas last_name and ssn have only @property getters.',
+      },
+      {
+        id: 31,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'What happens if you assign emp.ssn = "999-99-9999" on a CommissionEmployee instance?',
+        options: [
+          'It updates self._ssn silently',
+          'It raises AttributeError: property \'ssn\' of \'CommissionEmployee\' object has no setter',
+          'It raises ValueError',
+          'It creates a new class attribute ssn',
+        ],
+        answerIndex: 1,
+        explanation: 'Because ssn is defined with @property and no @ssn.setter, attempting to set emp.ssn raises AttributeError.',
+      },
+      {
+        id: 32,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'Why is encapsulating attributes behind @property methods better than exposing raw public attributes for validated fields?',
+        options: [
+          'Client code can keep using clean attribute syntax (obj.rate = val) while validation rules can be added or updated without breaking callers',
+          'Properties make attributes execute 10x faster than direct dictionary access',
+          'Raw public attributes cannot store Decimal objects',
+          'Properties automatically persist changes to a CSV file',
+        ],
+        answerIndex: 0,
+        explanation: 'Properties preserve uniform attribute-access syntax while allowing the class to enforce invariants and evolve internal representation safely.',
+      },
+      {
+        id: 33,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'What is the output of this snippet?',
+        code: 'class Secret:\n    def __init__(self):\n        self.__code = "ABC"\n    def reveal(self):\n        return self.__code\n\ns = Secret()\ns.__code = "XYZ"\nprint(s.reveal(), s.__code)',
+        options: ['XYZ XYZ', 'ABC XYZ', 'ABC ABC', 'AttributeError'],
+        answerIndex: 1,
+        explanation: 'Outside the class, s.__code = "XYZ" creates a brand-new unmangled attribute named "__code", while s.reveal() still reads _Secret__code ("ABC").',
+      },
+      {
+        id: 34,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'What does `from module import *` do with module-level names starting with a single underscore (like `_helper`)?',
+        options: [
+          'It imports them as public functions',
+          'It skips names starting with _ unless __all__ explicitly lists them',
+          'It raises ImportError',
+          'It mangles them with the module name',
+        ],
+        answerIndex: 1,
+        explanation: 'By convention and language rule for wildcard imports, identifiers beginning with _ are treated as internal and omitted by `from module import *`.',
+      },
+      {
+        id: 35,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'In a Person class requiring non-empty first name (FN) and positive integer born_year, which check properly validates born_year in a setter?',
+        options: [
+          'if born_year < 0: raise ValueError',
+          'if not isinstance(born_year, int) or born_year <= 0: raise ValueError',
+          'if born_year == "": raise TypeError',
+          'if born_year >= 0: raise ValueError',
+        ],
+        answerIndex: 1,
+        explanation: 'Checking both isinstance(born_year, int) (note: in stricter code also excluding bool) and born_year > 0 guarantees a positive integer.',
+      },
+      {
+        id: 36,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'What is printed by this class with single-underscore and double-underscore attributes?',
+        code: 'class Demo:\n    def __init__(self):\n        self._a = 10\n        self.__b = 20\n\nd = Demo()\nprint(hasattr(d, "_a"), hasattr(d, "__b"), hasattr(d, "_Demo__b"))',
+        options: [
+          'True True False',
+          'True False True',
+          'False False True',
+          'True True True',
+        ],
+        answerIndex: 1,
+        explanation: '_a is stored literally as "_a" (True), "__b" is not stored literally (False), and "_Demo__b" is the mangled name (True).',
+      },
+      {
+        id: 37,
+        category: 'ENCAPSULATION_MANGLING',
+        categoryLabel: 'Encapsulation & Name Mangling',
+        prompt: 'In timewithproperties.py, notice the print statement inside BOTH the hour getter and hour setter: `print("you are in the hour setter")`. What gets printed when executing `t = Time(10, 0, 0); x = t.hour`?',
+        options: [
+          'Nothing is printed',
+          '"you are in the hour setter" is printed once',
+          '"you are in the hour setter" is printed twice',
+          'Raises ValueError',
+        ],
+        answerIndex: 2,
+        explanation: 'In the provided timewithproperties.py file, self.hour = 10 triggers @hour.setter (printing once) and reading t.hour triggers @property def hour (which also has that print statement, printing a second time).',
+      },
+
+      // =========================================================================
+      // CATEGORY 3: Inheritance & Polymorphism (Questions 38 - 60)
+      // =========================================================================
+      {
+        id: 38,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'What type of relationship does inheritance represent between a subclass and its base class?',
+        options: ['"has-a" relationship', '"is-a" relationship', '"uses-a" relationship', '"imports-a" relationship'],
+        answerIndex: 1,
+        explanation: 'Inheritance models an "is-a" relationship: e.g., a SalariedCommissionEmployee "is-a" CommissionEmployee.',
+      },
+      {
+        id: 39,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'From which built-in class do all classes in Python 3 inherit directly or indirectly?',
+        options: ['BaseClass', 'Type', 'object', 'Super'],
+        answerIndex: 2,
+        explanation: 'Every class in Python 3 implicitly inherits from object (and can also write class Foo(object): explicitly).',
+      },
+      {
+        id: 40,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'What is the difference between single inheritance and multiple inheritance?',
+        options: [
+          'Single inheritance allows only one method per class; multiple allows many',
+          'In single inheritance a class inherits from one base class; in multiple inheritance a class inherits from two or more base classes',
+          'Multiple inheritance is forbidden in Python 3',
+          'Single inheritance cannot use super()',
+        ],
+        answerIndex: 1,
+        explanation: 'Single inheritance derives from one parent class, while multiple inheritance derives from multiple parent classes (e.g., class Sub(Base1, Base2):).',
+      },
+      {
+        id: 41,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'In salariedcommissionemployee.py, why does SalariedCommissionEmployee.__init__ call super().__init__(...)?',
+        code: 'class SalariedCommissionEmployee(CommissionEmployee):\n    def __init__(self, first_name, last_name, ssn,\n                 gross_sales, commission_rate, base_salary):\n        super().__init__(first_name, last_name, ssn,\n                         gross_sales, commission_rate)\n        self.base_salary = base_salary',
+        options: [
+          'To delete the superclass attributes before creating new ones',
+          'To delegate initialization and property validation of inherited attributes to CommissionEmployee.__init__',
+          'Because Python forbids defining __init__ in a subclass without super()',
+          'To convert SalariedCommissionEmployee into a static class',
+        ],
+        answerIndex: 1,
+        explanation: 'Calling super().__init__(...) reuses the superclass initializer so _first_name, _last_name, _ssn, gross_sales, and commission_rate are properly initialized and validated.',
+      },
+      {
+        id: 42,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'In salariedcommissionemployee.py, how does SalariedCommissionEmployee.earnings() calculate total earnings?',
+        options: [
+          'self.base_salary * self.commission_rate',
+          'super().earnings() + self.base_salary',
+          'self.gross_sales + self.base_salary',
+          'CommissionEmployee.earnings() - self.base_salary',
+        ],
+        answerIndex: 1,
+        explanation: 'It overrides earnings() and calls super().earnings() (gross_sales * commission_rate) plus self.base_salary.',
+      },
+      {
+        id: 43,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'What happens if SalariedCommissionEmployee.earnings() calls `self.earnings() + self.base_salary` instead of `super().earnings() + self.base_salary`?',
+        options: [
+          'It calls CommissionEmployee.earnings() automatically',
+          'It triggers infinite recursion (RecursionError) because self.earnings() calls the overridden method itself',
+          'It returns only self.base_salary',
+          'It raises SyntaxError',
+        ],
+        answerIndex: 1,
+        explanation: 'Calling self.earnings() inside SalariedCommissionEmployee.earnings() recursively invokes the subclass method forever; super().earnings() is required.',
+      },
+      {
+        id: 44,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'Given `c = CommissionEmployee(...)` and `s = SalariedCommissionEmployee(...)`, what do `issubclass(SalariedCommissionEmployee, CommissionEmployee)` and `isinstance(c, SalariedCommissionEmployee)` return?',
+        options: ['True and True', 'True and False', 'False and True', 'False and False'],
+        answerIndex: 1,
+        explanation: 'SalariedCommissionEmployee is a subclass of CommissionEmployee (True), but a plain CommissionEmployee instance c is NOT an instance of the more specific subclass (False).',
+      },
+      {
+        id: 45,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'Given `s = SalariedCommissionEmployee(...)`, what does `isinstance(s, CommissionEmployee)` and `isinstance(s, object)` evaluate to?',
+        options: ['True and True', 'True and False', 'False and True', 'False and False'],
+        answerIndex: 0,
+        explanation: 'Because of the "is-a" hierarchy, s is an instance of SalariedCommissionEmployee, CommissionEmployee, and object.',
+      },
+      {
+        id: 46,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'What is polymorphism in object-oriented programming?',
+        options: [
+          'Storing multiple data types inside a single tuple',
+          'The ability to process objects of different classes through a uniform interface, where each class responds with its own behavior',
+          'Defining multiple constructors with different names in one class',
+          'Converting a class into a dictionary at runtime',
+        ],
+        answerIndex: 1,
+        explanation: 'Polymorphism allows iterating over heterogeneous objects (e.g., CommissionEmployee, SalariedCommissionEmployee, WellPaidDuck) and calling employee.earnings() so each executes its own implementation.',
+      },
+      {
+        id: 47,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'In Section 10.9, how does the WellPaidDuck example illustrate Python\'s "duck typing"?',
+        code: 'class WellPaidDuck:\n    def __repr__(self):\n        return "I am a well-paid duck"\n    def earnings(self):\n        return Decimal("1_000_000.00")',
+        options: [
+          'WellPaidDuck inherits from CommissionEmployee so it can be placed in the employees list',
+          'WellPaidDuck does NOT inherit from CommissionEmployee, yet works seamlessly in the loop because it provides the expected earnings() and __repr__() methods',
+          'WellPaidDuck uses @dataclass to auto-inherit from object',
+          'WellPaidDuck overrides isinstance() to return True',
+        ],
+        answerIndex: 1,
+        explanation: 'Duck typing ("if it walks like a duck and quacks like a duck...") relies on an object having the required methods/attributes at runtime rather than sharing a base class.',
+      },
+      {
+        id: 48,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'What is the output of this inheritance and method overriding snippet?',
+        code: 'class Base:\n    def compute(self, x):\n        return x * 2\n\nclass Derived(Base):\n    def compute(self, x):\n        return super().compute(x) + 3\n\nprint(Derived().compute(4))',
+        options: ['8', '11', '14', 'TypeError'],
+        answerIndex: 1,
+        explanation: 'super().compute(4) returns 4 * 2 = 8, and Derived.compute adds 3 to return 11.',
+      },
+      {
+        id: 49,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'In commissionemployee.py, what happens if `commission_rate` is passed as `Decimal("1.0")`?',
+        code: 'if not (Decimal("0.0") < rate < Decimal("1.0")):\n    raise ValueError("Interest rate must be greater than 0 and less than 1")',
+        options: [
+          'Accepted because 1.0 equals 100% commission',
+          'Raises ValueError because the comparison uses strict inequality (< Decimal("1.0"))',
+          'Converted automatically to Decimal("0.99")',
+          'Raises TypeError',
+        ],
+        answerIndex: 1,
+        explanation: 'The condition requires strictly 0.0 < rate < 1.0, so 0.0 and 1.0 both raise ValueError.',
+      },
+      {
+        id: 50,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'What is the output of calling `emp.earnings()` on `SalariedCommissionEmployee("Bob", "Jones", "222-22-2222", Decimal("5000.00"), Decimal("0.04"), Decimal("300.00"))`?',
+        options: ['200.00', '300.00', '500.00', '5200.00'],
+        answerIndex: 2,
+        explanation: 'Commission is 5000.00 * 0.04 = 200.00, plus base salary 300.00 = 500.00.',
+      },
+      {
+        id: 51,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'In a class hierarchy `class C(B): pass` where `class B(A): pass`, what does `issubclass(C, A)` return?',
+        options: ['True', 'False', 'TypeError', 'None'],
+        answerIndex: 0,
+        explanation: 'issubclass checks transitive inheritance across the entire ancestor chain, so C is a subclass of both B and A.',
+      },
+      {
+        id: 52,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'What does `isinstance(x, (int, float))` check?',
+        options: [
+          'Whether x is a tuple containing an int and a float',
+          'Whether x is an instance of int OR float (or a subclass of either)',
+          'Whether x equals both int and float',
+          'Raises TypeError because the second argument cannot be a tuple',
+        ],
+        answerIndex: 1,
+        explanation: 'Passing a tuple of classes as the second argument to isinstance() returns True if the object matches any class in the tuple.',
+      },
+      {
+        id: 53,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'What is the output of this polymorphic loop?',
+        code: 'class Cat:\n    def sound(self): return "Meow"\nclass Dog:\n    def sound(self): return "Woof"\n\nprint("-".join(pet.sound() for pet in [Cat(), Dog(), Cat()]))',
+        options: ['Meow-Woof-Meow', 'Cat-Dog-Cat', 'AttributeError', 'Meow Woof Meow'],
+        answerIndex: 0,
+        explanation: 'Each object in the list responds to .sound() with its own class implementation, joined by "-".',
+      },
+      {
+        id: 54,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'In the test-bank Person / Employee question, how is `Employee.__repr__` implemented when overriding `Person.__repr__`?',
+        code: 'class Person:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n    def __repr__(self):\n        return f"Person({self.name}, {self.age})"\n\nclass Employee(Person):\n    def __init__(self, name, age, emp_id):\n        super().__init__(name, age)\n        self.employee_id = emp_id\n    def __repr__(self):\n        return f"Employee({self.name}:{self.age}:{self.employee_id})"\n\nemp1 = Employee("Bob", 30, "E001")\nprint(emp1)',
+        options: [
+          'Person(Bob, 30)',
+          'Employee(Bob:30:E001)',
+          'Employee(Bob, 30)',
+          'None',
+        ],
+        answerIndex: 1,
+        explanation: 'Employee overrides __repr__ and print(emp1) invokes Employee.__repr__, outputting Employee(Bob:30:E001).',
+      },
+      {
+        id: 55,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'In that same Person / Employee hierarchy, if `Person` defines `def info(self): return f"{self.name}:{self.age}"` and `Employee` does NOT override `info`, what happens when calling `emp1.info()`?',
+        options: [
+          'Raises AttributeError because Employee did not define info()',
+          'Calls inherited Person.info() and returns "Bob:30"',
+          'Calls super().info() and returns None',
+          'Raises TypeError',
+        ],
+        answerIndex: 1,
+        explanation: 'Subclasses automatically inherit all methods from their base class unless overridden.',
+      },
+      {
+        id: 56,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'What does `Employee.__mro__` (Method Resolution Order) represent in Python?',
+        options: [
+          'The alphabetical list of methods in Employee',
+          'The ordered tuple of classes Python searches when looking up a method or attribute on an Employee instance',
+          'The maximum recursion depth allowed for Employee methods',
+          'The memory size in bytes of each Employee object',
+        ],
+        answerIndex: 1,
+        explanation: '__mro__ defines the linear search path (e.g., Employee -> Person -> object) used for attribute/method lookup and super().',
+      },
+      {
+        id: 57,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'If a subclass defines its own `__init__` and forgets to call `super().__init__(...)`, what happens when accessing an attribute that was initialized in the parent\'s `__init__`?',
+        code: 'class Base:\n    def __init__(self):\n        self.ready = True\n\nclass Sub(Base):\n    def __init__(self):\n        self.sub_flag = True\n\ns = Sub()\nprint(s.ready)',
+        options: [
+          'Prints True because Base.__init__ runs automatically',
+          'Raises AttributeError: \'Sub\' object has no attribute \'ready\'',
+          'Prints None',
+          'Prints False',
+        ],
+        answerIndex: 1,
+        explanation: 'Python does not call Base.__init__ automatically when Sub overrides __init__; without super().__init__(), self.ready is never created.',
+      },
+      {
+        id: 58,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'What is the output of this multiple-inheritance MRO snippet?',
+        code: 'class A:\n    def who(self): return "A"\nclass B(A):\n    def who(self): return "B"\nclass C(A):\n    def who(self): return "C"\nclass D(B, C):\n    pass\n\nprint(D().who())',
+        options: ['A', 'B', 'C', 'TypeError'],
+        answerIndex: 1,
+        explanation: 'Python\'s C3 linearization MRO for D(B, C) searches D -> B -> C -> A -> object, finding B.who() first.',
+      },
+      {
+        id: 59,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'Which built-in function returns a proxy object that delegates method calls to a parent or sibling class in the MRO?',
+        options: ['parent()', 'base()', 'super()', 'inherit()'],
+        answerIndex: 2,
+        explanation: 'super() returns a proxy object that resolves methods starting after the current class in the instance\'s MRO.',
+      },
+      {
+        id: 60,
+        category: 'INHERITANCE_POLY',
+        categoryLabel: 'Inheritance & Polymorphism',
+        prompt: 'Why does `salariedcommissionemployee.py` begin `__repr__` with `\'Salaried\' + super().__repr__()`?',
+        code: '# CommissionEmployee.__repr__ starts with "CommissionEmployee:..."\n# SalariedCommissionEmployee.__repr__ returns "Salaried" + super().__repr__() + ...',
+        options: [
+          'To reuse the base class formatting and produce "SalariedCommissionEmployee:..." without duplicating code',
+          'Because super().__repr__() returns a list that must be concatenated',
+          'To hide the employee\'s social security number',
+          'Because __repr__ in subclasses cannot use f-strings',
+        ],
+        answerIndex: 0,
+        explanation: 'Prepending "Salaried" to super().__repr__() cleanly produces "SalariedCommissionEmployee:..." while reusing the parent\'s formatted lines.',
+      },
+
+      // =========================================================================
+      // CATEGORY 4: Operator Overloading (Questions 61 - 80)
+      // =========================================================================
+      {
+        id: 61,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'Which of the following is a restriction on operator overloading in Python?',
+        options: [
+          'You cannot overload + or - for custom classes',
+          'You cannot change an operator\'s precedence, associativity, arity, or invent new operator symbols',
+          'Overloaded operators can only return boolean values',
+          'Only classes inheriting from int can overload arithmetic operators',
+        ],
+        answerIndex: 1,
+        explanation: 'Python lets you define behavior for existing operators via dunder methods, but you cannot alter precedence, grouping, operand count, or create new operators.',
+      },
+      {
+        id: 62,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'In complexnumber.py, what does `x + y` return for `x = Complex(2, 4)` and `y = Complex(5, -1)`?',
+        code: 'def __add__(self, right):\n    if isinstance(right, Complex):\n        return Complex(self.real + right.real, self.imaginary + right.imaginary)',
+        options: [
+          'Mutates x to (7 + 3i) and returns None',
+          'Returns a new Complex object representing (7 + 3i) without modifying x or y',
+          'Returns a tuple (7, 3)',
+          'Raises TypeError',
+        ],
+        answerIndex: 1,
+        explanation: 'Binary + (__add__) constructs and returns a new Complex(7, 3) whose __repr__ formats as "(7 + 3i)".',
+      },
+      {
+        id: 63,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'In complexnumber.py, what does `Complex(2, 4) + "5"` evaluate to?',
+        code: 'elif isinstance(right, str):\n    return Complex(self.real + int(right), self.imaginary + int(right))',
+        options: [
+          '(7 + 4i)',
+          '(7 + 9i)',
+          'TypeError: unsupported operand type(s)',
+          '(25 + 45i)',
+        ],
+        answerIndex: 1,
+        explanation: 'In complexnumber.py, when right is a str, __add__ converts int(right) and adds it to BOTH self.real and self.imaginary -> (7 + 9i).',
+      },
+      {
+        id: 64,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'When does Python invoke the reverse addition method `__radd__(self, x)`?',
+        code: 'y = Complex(5, -1)\nresult = True + y',
+        options: [
+          'Whenever y is on the left side of +',
+          'When the left operand\'s __add__ does not support the right operand\'s type (returning NotImplemented), so Python falls back to the right operand\'s __radd__',
+          'Only when using += instead of +',
+          'Whenever both operands are Complex instances',
+        ],
+        answerIndex: 1,
+        explanation: 'In `True + y`, bool.__add__ does not know how to add Complex, so Python calls y.__radd__(True).',
+      },
+      {
+        id: 65,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'In complexnumber.py, what does `True + Complex(5, -1)` evaluate to?',
+        code: 'def __radd__(self, x):\n    return Complex(self.real + int(x), self.imaginary)',
+        options: ['(6 + 0i)', '(6 - 1i)', '(5 - 1i)', 'TypeError'],
+        answerIndex: 1,
+        explanation: 'int(True) is 1; __radd__ adds 1 only to self.real (5 + 1 = 6) and keeps self.imaginary (-1), producing "(6 - 1i)".',
+      },
+      {
+        id: 66,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'How does `__iadd__` (`+=`) differ from `__add__` (`+`) in complexnumber.py and complexnumber2.py?',
+        code: 'def __iadd__(self, right):\n    self.real += right.real\n    self.imaginary += right.imaginary\n    return self',
+        options: [
+          '__iadd__ modifies self in place and returns self, whereas __add__ creates and returns a new Complex object',
+          '__iadd__ creates a new object and leaves self unchanged',
+          '__iadd__ must return None',
+          '__iadd__ only works with integers, not Complex objects',
+        ],
+        answerIndex: 0,
+        explanation: 'Augmented assignment (+=) invokes __iadd__, which mutates self\'s attributes in place and returns self.',
+      },
+      {
+        id: 67,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'What happens if `__iadd__` mutates `self` but forgets `return self` (implicitly returning `None`)?',
+        code: 'x = Complex(1, 2)\nx += Complex(3, 4)',
+        options: [
+          'x still points to the updated Complex(4, 6)',
+          'x becomes None because += rebinds the target variable to whatever __iadd__ returns',
+          'Python raises SyntaxError',
+          'Python falls back to __add__ automatically',
+        ],
+        answerIndex: 1,
+        explanation: 'In Python, `x += y` executes `x = x.__iadd__(y)`. If __iadd__ returns None, x is rebound to None!',
+      },
+      {
+        id: 68,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'In complexnumber.py, what is the output of `Complex(2, 3) * Complex(4, 5)`?',
+        code: 'def __mul__(self, r):\n    return Complex(self.real * r.real - self.imaginary * r.imaginary,\n                   self.real * r.imaginary + self.imaginary * r.real)',
+        options: ['(8 + 15i)', '(-7 + 22i)', '(23 + 2i)', '(-7 - 22i)'],
+        answerIndex: 1,
+        explanation: 'Real part: 2*4 - 3*5 = 8 - 15 = -7. Imaginary part: 2*5 + 3*4 = 10 + 12 = 22 -> "(-7 + 22i)".',
+      },
+      {
+        id: 69,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'In complexnumber.py, what does `Complex(5, 2) > Complex(3, 9)` print and return?',
+        code: 'def __gt__(self, r):\n    print("ggggggggggggg")\n    return self.real > r.real',
+        options: [
+          'Prints "ggggggggggggg" and evaluates to True',
+          'Prints "ggggggggggggg" and evaluates to False',
+          'Prints nothing and evaluates to True',
+          'Raises TypeError because Complex numbers cannot be ordered',
+        ],
+        answerIndex: 0,
+        explanation: '__gt__ prints "ggggggggggggg" and compares self.real > r.real (5 > 3), returning True.',
+      },
+      {
+        id: 70,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'In complexnumber.py, which special methods implement `<` and `<=`?',
+        options: [
+          '__less__ and __lesseq__',
+          '__lt__ and __le__',
+          '__gt__ and __ge__',
+          '__cmp__ and __eq__',
+        ],
+        answerIndex: 1,
+        explanation: '__lt__ implements < ("less than") and __le__ implements <= ("less than or equal").',
+      },
+      {
+        id: 71,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'In complexnumber.py, what does `Complex.__repr__` return for `Complex(4, -7)`?',
+        code: 'def __repr__(self):\n    return (f"({self.real}" +\n            (" + " if self.imaginary >= 0 else " - ") +\n            f"{abs(self.imaginary)}i)")',
+        options: ['(4 + -7i)', '(4 - 7i)', '4 - 7i', '(4, -7)'],
+        answerIndex: 1,
+        explanation: 'Since self.imaginary < 0, it chooses " - " and uses abs(-7) = 7, producing "(4 - 7i)".',
+      },
+      {
+        id: 72,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'In the test-bank Vec2D class, what is the output of `u = Vec2D(1, 1); v = Vec2D(2, 2); a = u - v; print(a, abs(a))`?',
+        code: 'class Vec2D:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __sub__(self, other):\n        return Vec2D(self.x - other.x, self.y - other.y)\n    def __abs__(self):\n        return self.x**2 + self.y**2\n    def __str__(self):\n        return "(%d, %d)" % (self.x, self.y)',
+        options: ['(-1, -1) 2', '(-1, -1) -2', '(1, 1) 2', '(-1, -1) 1.414'],
+        answerIndex: 0,
+        explanation: 'u - v gives Vec2D(-1, -1); __str__ prints "(-1, -1)" and __abs__ computes (-1)**2 + (-1)**2 = 2.',
+      },
+      {
+        id: 73,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'In that same Vec2D class, if `__eq__` returns `self.x == other.x and self.y == other.y` and `__ne__` returns `not self.__eq__(other)`, what does `Vec2D(1, 1) != Vec2D(2, 2)` evaluate to?',
+        options: ['True', 'False', 'None', 'TypeError'],
+        answerIndex: 0,
+        explanation: '__eq__ returns False for (1, 1) and (2, 2), so __ne__ returns not False -> True.',
+      },
+      {
+        id: 74,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'In the test-bank Employee class question, how should `__gt__` be implemented to compare two Employee objects by converting `self.employee_id` and `other.employee_id` to integers?',
+        options: [
+          'def __gt__(self, other): return int(self.employee_id) > int(other.employee_id)',
+          'def __gt__(self): return int(self.employee_id) > 0',
+          'def __greater__(self, other): return self.employee_id > other.employee_id',
+          'def __gt__(self, other): return str(self.employee_id) > str(other.employee_id)',
+        ],
+        answerIndex: 0,
+        explanation: '__gt__(self, other) implements the > operator and compares int(self.employee_id) > int(other.employee_id).',
+      },
+      {
+        id: 75,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'What is the output of this custom `__sub__` and `__isub__` snippet from complexnumber2.py?',
+        code: 'c1 = Complex(10, 8)\nc2 = Complex(3, 5)\nc3 = c1 - c2\nc1 -= c2\nprint(c3, c1)',
+        options: [
+          '(7 + 3i) (7 + 3i)',
+          '(7 + 3i) (10 + 8i)',
+          '(10 + 8i) (7 + 3i)',
+          '(13 + 13i) (7 + 3i)',
+        ],
+        answerIndex: 0,
+        explanation: 'c1 - c2 creates new Complex(7, 3) in c3, and c1 -= c2 mutates c1 in place to (7 + 3i).',
+      },
+      {
+        id: 76,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'Which special method is invoked by the built-in `len(obj)` function?',
+        options: ['__size__', '__count__', '__len__', '__length__'],
+        answerIndex: 2,
+        explanation: 'len(obj) delegates to obj.__len__(), which must return a non-negative integer.',
+      },
+      {
+        id: 77,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'Which special method enables indexing syntax `obj[key]` on a custom class?',
+        options: ['__index__', '__getitem__', '__get__', '__slice__'],
+        answerIndex: 1,
+        explanation: '__getitem__(self, key) is called when evaluating obj[key].',
+      },
+      {
+        id: 78,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'Which special method allows an instance `obj` to be called like a function via `obj(arg)`?',
+        options: ['__call__', '__exec__', '__run__', '__apply__'],
+        answerIndex: 0,
+        explanation: 'Defining __call__(self, *args, **kwargs) makes instances of that class callable.',
+      },
+      {
+        id: 79,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'What does `NotImplemented` signal when returned from a binary dunder method like `__add__`?',
+        options: [
+          'It immediately raises NotImplementedError',
+          'It tells Python that this class does not handle the operation for that operand type, prompting Python to try the reflected method (e.g., __radd__)',
+          'It terminates the Python interpreter',
+          'It converts both operands to strings',
+        ],
+        answerIndex: 1,
+        explanation: 'Returning NotImplemented (not raising NotImplementedError!) lets Python try the other operand\'s reflected operator method before raising TypeError.',
+      },
+      {
+        id: 80,
+        category: 'OPERATOR_OVERLOAD',
+        categoryLabel: 'Operator Overloading',
+        prompt: 'If a custom class does NOT override `__eq__`, how does `obj1 == obj2` behave by default (inherited from `object`)?',
+        options: [
+          'Compares all attributes in __dict__ for equality',
+          'Compares object identity (equivalent to obj1 is obj2)',
+          'Raises TypeError',
+          'Always returns True',
+        ],
+        answerIndex: 1,
+        explanation: 'object.__eq__ checks identity (is), returning True only if both references point to the exact same object in memory.',
+      },
+
+      // =========================================================================
+      // CATEGORY 5: NamedTuples, Dataclasses, Doctest & LEGB (Questions 81 - 100)
+      // =========================================================================
+      {
+        id: 81,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What is the root base class of all built-in and user-defined exceptions in Python?',
+        options: ['Exception', 'BaseException', 'Error', 'RuntimeError'],
+        answerIndex: 1,
+        explanation: 'BaseException is the root of the entire exception hierarchy; Exception inherits from BaseException and serves as the base for normal application/custom exceptions.',
+      },
+      {
+        id: 82,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'Which class should user-defined custom exception classes inherit from?',
+        options: ['object', 'Exception (or a specific subclass of Exception)', 'BaseException directly', 'StopIteration'],
+        answerIndex: 1,
+        explanation: 'Custom exceptions should inherit from Exception rather than BaseException so they don\'t bypass `except Exception:` handlers or behave like system-exiting exceptions.',
+      },
+      {
+        id: 83,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What is the output of this `collections.namedtuple` snippet?',
+        code: 'from collections import namedtuple\nCard = namedtuple("Card", ["face", "suit"])\nc = Card("Ace", "Spades")\nprint(c.face, c[1])',
+        options: ['Ace Spades', 'Spades Ace', 'TypeError', 'AttributeError'],
+        answerIndex: 0,
+        explanation: 'namedtuple instances support both named attribute access (c.face -> "Ace") and positional tuple indexing (c[1] -> "Spades").',
+      },
+      {
+        id: 84,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What do the namedtuple helper methods `_make(iterable)` and `_asdict()` do?',
+        code: 'Card = namedtuple("Card", ["face", "suit"])\nc = Card._make(["Queen", "Hearts"])',
+        options: [
+          '_make creates a namedtuple instance from an iterable; _asdict returns a dictionary mapping field names to values',
+          '_make mutates an existing tuple in place; _asdict converts a dict to a list',
+          '_make deletes fields; _asdict serializes directly to a JSON file on disk',
+          'Both methods raise AttributeError because namedtuple has no methods',
+        ],
+        answerIndex: 0,
+        explanation: 'Card._make(["Queen", "Hearts"]) constructs Card(face=\'Queen\', suit=\'Hearts\'), and c._asdict() produces {\'face\': \'Queen\', \'suit\': \'Hearts\'}.',
+      },
+      {
+        id: 85,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'Are instances of a `collections.namedtuple` mutable or immutable?',
+        options: [
+          'Mutable — you can assign c.face = "King"',
+          'Immutable — because namedtuple subclasses tuple, assigning to a field raises AttributeError',
+          'Mutable only when created with _make()',
+          'Mutable only if wrapped in @dataclass',
+        ],
+        answerIndex: 1,
+        explanation: 'Because namedtuple generates a tuple subclass, its fields are read-only and cannot be reassigned after creation.',
+      },
+      {
+        id: 86,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'Which three special methods does the `@dataclass` decorator generate automatically by default?',
+        code: 'from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int',
+        options: [
+          '__init__, __repr__, and __eq__',
+          '__str__, __lt__, and __hash__',
+          '__add__, __sub__, and __mul__',
+          '__iter__, __next__, and __len__',
+        ],
+        answerIndex: 0,
+        explanation: '@dataclass automatically generates __init__, __repr__, and __eq__ based on the class\'s type-annotated fields.',
+      },
+      {
+        id: 87,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'How do you enable ordering comparisons (`<`, `<=`, `>`, `>=`) on a `@dataclass`?',
+        options: [
+          'Use @dataclass(order=True)',
+          'Use @dataclass(sort=True)',
+          'Ordering methods are always generated by @dataclass by default',
+          'Inherit from tuple',
+        ],
+        answerIndex: 0,
+        explanation: 'Passing order=True to @dataclass generates __lt__, __le__, __gt__, and __ge__, comparing fields in declaration order as a tuple.',
+      },
+      {
+        id: 88,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What is the output of this `@dataclass(order=True)` snippet?',
+        code: 'from dataclasses import dataclass\n\n@dataclass(order=True)\nclass Student:\n    gpa: float\n    name: str\n\nprint(Student(3.8, "Zoe") > Student(3.5, "Ali"))',
+        options: ['True', 'False', 'TypeError', 'SyntaxError'],
+        answerIndex: 0,
+        explanation: 'With order=True, fields are compared from top to bottom: 3.8 > 3.5 is immediately True.',
+      },
+      {
+        id: 89,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What do `**values` in a function call and `**kwargs` in a function definition do (Section 10.13)?',
+        code: 'def build(**kwargs):\n    return kwargs["b"]\n\ndata = {"a": 1, "b": 2}\nprint(build(**data))',
+        options: [
+          '**data unpacks dictionary key-value pairs into keyword arguments; **kwargs packs keyword arguments into a dictionary',
+          '**data raises TypeError; **kwargs unpacks a list',
+          'Both perform exponentiation',
+          '**kwargs converts keys to uppercase strings',
+        ],
+        answerIndex: 0,
+        explanation: '** in a call unpacks a mapping into keyword arguments, while **kwargs in a parameter list collects extra keyword arguments into a dict.',
+      },
+      {
+        id: 90,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'How does `doctest.testmod()` recognize interactive test cases inside a docstring (as in accountdoctest.py)?',
+        options: [
+          'By scanning for lines starting with `test:`',
+          'By scanning docstrings for interactive Python prompt lines starting with `>>>` and comparing actual output to the expected lines below them',
+          'By running functions prefixed with `test_` in a separate file',
+          'By parsing JSON blocks inside comments',
+        ],
+        answerIndex: 1,
+        explanation: 'doctest executes statements prefixed with `>>>` inside docstrings and verifies that printed results or tracebacks match the expected output.',
+      },
+      {
+        id: 91,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'In accountdoctest2.py, why is `doctest.testmod(verbose=True)` placed inside `if __name__ == \'__main__\':`?',
+        code: 'if __name__ == "__main__":\n    import doctest\n    doctest.testmod(verbose=True)',
+        options: [
+          'Because doctest cannot be imported at the top of a file',
+          'So the doctests run only when the file is executed directly as the main script, and NOT when imported as a module by another program',
+          'Because __name__ is always "__main__" even when imported',
+          'To suppress all test output',
+        ],
+        answerIndex: 1,
+        explanation: 'When a file is imported, __name__ equals the module\'s name (e.g., "accountdoctest2"); when run directly, __name__ == "__main__".',
+      },
+      {
+        id: 92,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'Which IPython magic command toggles interactive prompts to `>>>` format suitable for copying into doctests?',
+        options: ['%doctest_mode', '%timeit', '%matplotlib', '%pwd'],
+        answerIndex: 0,
+        explanation: '%doctest_mode switches IPython between standard In [1]: / Out[1]: prompts and standard Python >>> prompts.',
+      },
+      {
+        id: 93,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What does the LEGB rule stand for in Python\'s name-resolution order?',
+        options: [
+          'Linear, Encapsulated, Global, Base',
+          'Local, Enclosing, Global, Built-in',
+          'List, Enum, Generator, Bytes',
+          'Lexical, External, General, Block',
+        ],
+        answerIndex: 1,
+        explanation: 'Python resolves unqualified variable names in LEGB order: Local -> Enclosing function scopes -> Global (module) -> Built-in.',
+      },
+      {
+        id: 94,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What is the output of this test-bank `nonlocal` scope tracing question?',
+        code: 'def function1():\n    x = 5\n    def function2():\n        nonlocal x\n        x = 10\n        print(x, end=" ")\n    def function3():\n        print(x, end=" ")\n    function2()\n    function3()\n\nfunction1()',
+        options: ['5 5', '10 5', '10 10', '5 10'],
+        answerIndex: 2,
+        explanation: 'nonlocal x binds x in function2 to function1\'s local x. Calling function2() changes x to 10 and prints 10; function3() then reads the updated x = 10.',
+      },
+      {
+        id: 95,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What is the output of this test-bank `global` vs local scope tracing question?',
+        code: 'X = 10\ndef getval():\n    global X\n    X = 20\n    def nested_func():\n        X = 30\n        print(X, end=" ")\n    nested_func()\n    print(X, end=" ")\n\ngetval()\nprint(X)',
+        options: ['30 20 20', '30 30 30', '30 20 10', '20 20 20'],
+        answerIndex: 0,
+        explanation: 'getval() modifies global X to 20. Inside nested_func(), X = 30 creates a local variable (printing 30) without changing global X (which prints 20 inside getval and 20 globally).',
+      },
+      {
+        id: 96,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What happens when a local variable inside a function shadows a built-in function name like `sum`?',
+        code: 'def demo(nums):\n    sum = 0\n    return sum(nums)\n\ndemo([1, 2, 3])',
+        options: [
+          'Returns 6',
+          'Raises TypeError: \'int\' object is not callable',
+          'Raises NameError',
+          'Returns 0',
+        ],
+        answerIndex: 1,
+        explanation: 'Because Local (L) precedes Built-in (B) in LEGB, `sum` resolves to the local integer 0, which cannot be called as a function.',
+      },
+      {
+        id: 97,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What is the output of this snippet when `y` is assigned locally without `global y`?',
+        code: 'y = 20\ndef another_function():\n    y = 15\n    print(y, end=" ")\n\nanother_function()\nprint(y)',
+        options: ['15 15', '15 20', '20 20', 'UnboundLocalError'],
+        answerIndex: 1,
+        explanation: 'Assigning y = 15 inside another_function creates a separate local variable y (printing 15), leaving global y unchanged at 20.',
+      },
+      {
+        id: 98,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'What exception is raised if a function reads a variable `z` before assigning to `z` locally when `z` also exists at global scope?',
+        code: 'z = 100\ndef broken():\n    print(z)\n    z = 50\n\nbroken()',
+        options: [
+          'Prints 100 then sets local z to 50',
+          'Raises UnboundLocalError because z is treated as local throughout broken()',
+          'Modifies global z to 50',
+          'Raises SyntaxError',
+        ],
+        answerIndex: 1,
+        explanation: 'Because z is assigned inside broken(), Python compiles z as a local variable for the entire function body; reading it before assignment raises UnboundLocalError.',
+      },
+      {
+        id: 99,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'Do class bodies create an enclosing (E) scope for methods defined inside the class?',
+        code: 'x = "global"\nclass Test:\n    x = "class"\n    def show(self):\n        return x\n\nprint(Test().show())',
+        options: ['class', 'global', 'NameError', 'None'],
+        answerIndex: 1,
+        explanation: 'Class scopes are NOT enclosing scopes for methods; unqualified `x` inside `show()` skips the class namespace and resolves via LEGB to `"global"` (use `self.x` or `Test.x` for class attributes).',
+      },
+      {
+        id: 100,
+        category: 'NAMEDTUPLE_DATACLASS_DOCTEST_LEGB',
+        categoryLabel: 'NamedTuples, Dataclasses, Doctest & LEGB',
+        prompt: 'In `accountdoctest2.py`, why is `...` used inside the docstring traceback example for `Account(\'John Green\', Decimal(\'-50.00\'))`?',
+        code: '>>> account2 = Account(\'John Green\', Decimal(\'-50.00\'))\nTraceback (most recent call last):\n    ...\nValueError: Initial balance must be >= to 0.00.',
+        options: [
+          'It is a syntax error that causes doctest to fail',
+          'doctest treats `...` in tracebacks as a wildcard matching file-path/line-number stack frames while verifying the exception type and message',
+          'It tells Python to skip running that doctest completely',
+          'It converts ValueError into a warning',
+        ],
+        answerIndex: 1,
+        explanation: 'doctest ignores intermediate stack-frame paths/line numbers represented by `...` and checks the `Traceback (most recent call last):` header plus the final exception class and message.',
+      },
+    ];
+
+    const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+    const state = {
+      activeTopic: 'ALL',
+      reviewIncorrectOnly: false,
+      shuffled: false,
+      questionOrder: QUESTIONS.map((q) => q.id),
+      currentIndexInView: 0,
+      selectedAnswers: {}, // { [questionId]: number (0..3) }
+      currentStreak: 0,
+      bestStreak: 0,
+      showSummary: false,
+      darkMode: false,
+    };
+
+    const els = {
+      shuffleBtn: document.getElementById('shuffleBtn'),
+      shuffleBtnLabel: document.getElementById('shuffleBtnLabel'),
+      resultsSummaryBtn: document.getElementById('resultsSummaryBtn'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      themeIcon: document.getElementById('themeIcon'),
+      restartBtn: document.getElementById('restartBtn'),
+      progressBarFill: document.getElementById('progressBarFill'),
+      innerProgressBar: document.getElementById('innerProgressBar'),
+      scoreValue: document.getElementById('scoreValue'),
+      scoreMax: document.getElementById('scoreMax'),
+      accuracyBadge: document.getElementById('accuracyBadge'),
+      streakBadge: document.getElementById('streakBadge'),
+      answeredCountText: document.getElementById('answeredCountText'),
+      filterStatusLabel: document.getElementById('filterStatusLabel'),
+      progressPercentLabel: document.getElementById('progressPercentLabel'),
+      reviewIncorrectFilterBtn: document.getElementById('reviewIncorrectFilterBtn'),
+      incorrectTotalCount: document.getElementById('incorrectTotalCount'),
+      filteredQuestionRangeText: document.getElementById('filteredQuestionRangeText'),
+      topicFilterContainer: document.getElementById('topicFilterContainer'),
+      resultsModal: document.getElementById('resultsModal'),
+      summaryHeadline: document.getElementById('summaryHeadline'),
+      summarySubtext: document.getElementById('summarySubtext'),
+      summaryReviewIncorrectBtn: document.getElementById('summaryReviewIncorrectBtn'),
+      closeSummaryBtn: document.getElementById('closeSummaryBtn'),
+      kpiTotalScore: document.getElementById('kpiTotalScore'),
+      kpiAccuracy: document.getElementById('kpiAccuracy'),
+      kpiIncorrect: document.getElementById('kpiIncorrect'),
+      kpiBestStreak: document.getElementById('kpiBestStreak'),
+      categoryBreakdownGrid: document.getElementById('categoryBreakdownGrid'),
+      emptyFilterState: document.getElementById('emptyFilterState'),
+      resetFilterToAllBtn: document.getElementById('resetFilterToAllBtn'),
+      questionCard: document.getElementById('questionCard'),
+      qNumberBadge: document.getElementById('qNumberBadge'),
+      qTopicBadge: document.getElementById('qTopicBadge'),
+      qAnsweredStatus: document.getElementById('qAnsweredStatus'),
+      qPromptText: document.getElementById('qPromptText'),
+      qCodeContainer: document.getElementById('qCodeContainer'),
+      qCodeBlock: document.getElementById('qCodeBlock'),
+      optionsContainer: document.getElementById('optionsContainer'),
+      feedbackBox: document.getElementById('feedbackBox'),
+      feedbackIcon: document.getElementById('feedbackIcon'),
+      feedbackHeading: document.getElementById('feedbackHeading'),
+      feedbackExplanation: document.getElementById('feedbackExplanation'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      positionIndicator: document.getElementById('positionIndicator'),
+      navigatorGrid: document.getElementById('navigatorGrid'),
+      navCountBadge: document.getElementById('navCountBadge'),
+    };
+
+    const QUESTION_MAP = new Map(QUESTIONS.map((q) => [q.id, q]));
+
+    function getOrderedQuestions() {
+      return state.questionOrder.map((id) => QUESTION_MAP.get(id));
+    }
+
+    function getFilteredQuestions() {
+      let list = getOrderedQuestions();
+      if (state.activeTopic !== 'ALL') {
+        list = list.filter((q) => q.category === state.activeTopic);
+      }
+      if (state.reviewIncorrectOnly) {
+        list = list.filter((q) => {
+          const chosen = state.selectedAnswers[q.id];
+          return chosen !== undefined && chosen !== q.answerIndex;
+        });
+      }
+      return list;
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('ch10_oop_quiz_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          state.darkMode = true;
+        }
+      } catch (err) {
+        // Ignore storage errors in sandboxed iframes
+      }
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      if (state.darkMode) {
+        root.classList.add('dark');
+        els.themeIcon.innerHTML = '&#9728;';
+      } else {
+        root.classList.remove('dark');
+        els.themeIcon.innerHTML = '&#9790;';
+      }
+      try {
+        localStorage.setItem('ch10_oop_quiz_theme', state.darkMode ? 'dark' : 'light');
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function toggleShuffle() {
+      state.shuffled = !state.shuffled;
+      if (state.shuffled) {
+        const arr = QUESTIONS.map((q) => q.id);
+        for (let i = arr.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        state.questionOrder = arr;
+        els.shuffleBtnLabel.textContent = 'Shuffle: On';
+        els.shuffleBtn.classList.add('border-indigo-400', 'bg-indigo-50', 'text-indigo-700', 'dark:bg-indigo-950/60', 'dark:text-indigo-300');
+      } else {
+        state.questionOrder = QUESTIONS.map((q) => q.id);
+        els.shuffleBtnLabel.textContent = 'Shuffle: Off';
+        els.shuffleBtn.classList.remove('border-indigo-400', 'bg-indigo-50', 'text-indigo-700', 'dark:bg-indigo-950/60', 'dark:text-indigo-300');
+      }
+      state.currentIndexInView = 0;
+      renderAll(true);
+    }
+
+    function renderTopicFilters() {
+      els.topicFilterContainer.innerHTML = '';
+      TOPICS.forEach((t) => {
+        const count = t.id === 'ALL'
+          ? QUESTIONS.length
+          : QUESTIONS.filter((q) => q.category === t.id).length;
+
+        const isActive = state.activeTopic === t.id && !state.reviewIncorrectOnly;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isActive
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        btn.textContent = `${t.label} (${count})`;
+        btn.addEventListener('click', () => {
+          state.activeTopic = t.id;
+          state.reviewIncorrectOnly = false;
+          state.currentIndexInView = 0;
+          state.showSummary = false;
+          renderAll(true);
+        });
+        els.topicFilterContainer.appendChild(btn);
+      });
+
+      if (state.reviewIncorrectOnly) {
+        els.reviewIncorrectFilterBtn.className =
+          'text-xs font-semibold px-2.5 py-1 rounded-lg bg-rose-600 text-white shadow-xs transition';
+      } else {
+        els.reviewIncorrectFilterBtn.className =
+          'text-xs font-semibold px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-800/80 bg-rose-50/70 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition';
+      }
+    }
+
+    function computeGlobalStats() {
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      let totalIncorrect = 0;
+
+      QUESTIONS.forEach((q) => {
+        const chosen = state.selectedAnswers[q.id];
+        if (chosen !== undefined) {
+          totalAnswered += 1;
+          if (chosen === q.answerIndex) {
+            totalCorrect += 1;
+          } else {
+            totalIncorrect += 1;
+          }
+        }
+      });
+
+      return { totalCorrect, totalAnswered, totalIncorrect };
+    }
+
+    function updateStats() {
+      const filtered = getFilteredQuestions();
+      const totalInFilter = filtered.length;
+      const { totalCorrect, totalAnswered, totalIncorrect } = computeGlobalStats();
+
+      let filterCorrect = 0;
+      let filterAnswered = 0;
+      filtered.forEach((q) => {
+        const chosen = state.selectedAnswers[q.id];
+        if (chosen !== undefined) {
+          filterAnswered += 1;
+          if (chosen === q.answerIndex) {
+            filterCorrect += 1;
+          }
+        }
+      });
+
+      els.scoreValue.textContent = String(totalCorrect);
+      els.scoreMax.textContent = `/ ${QUESTIONS.length}`;
+
+      const pct = Math.round((totalAnswered / QUESTIONS.length) * 100);
+      const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
+      els.accuracyBadge.textContent = `${accuracy}% acc`;
+      els.streakBadge.textContent = `Streak: ${state.currentStreak} (Best: ${state.bestStreak})`;
+      els.answeredCountText.textContent = `${totalAnswered} of ${QUESTIONS.length}`;
+      els.incorrectTotalCount.textContent = String(totalIncorrect);
+      els.progressBarFill.style.width = `${pct}%`;
+      els.innerProgressBar.style.width = `${pct}%`;
+      els.progressPercentLabel.textContent = `${pct}% Answered`;
+
+      const activeTopicObj = TOPICS.find((t) => t.id === state.activeTopic) || TOPICS[0];
+      const viewName = state.reviewIncorrectOnly ? 'Review Incorrect' : activeTopicObj.label;
+      els.filterStatusLabel.textContent = `View: ${viewName} (${filterCorrect}/${totalInFilter} correct)`;
+      els.filteredQuestionRangeText.textContent = `${filterAnswered}/${totalInFilter} answered in view`;
+
+      // Automatically open summary when all 100 questions are completed
+      if (totalAnswered === QUESTIONS.length && !state.showSummary && !state._autoShownComplete) {
+        state._autoShownComplete = true;
+        state.showSummary = true;
+      }
+
+      renderSummaryPanel();
+    }
+
+    function renderSummaryPanel() {
+      if (!state.showSummary) {
+        els.resultsModal.classList.add('hidden');
+        return;
+      }
+
+      els.resultsModal.classList.remove('hidden');
+      const { totalCorrect, totalAnswered, totalIncorrect } = computeGlobalStats();
+      const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
+      els.kpiTotalScore.textContent = `${totalCorrect} / ${QUESTIONS.length}`;
+      els.kpiAccuracy.textContent = `${accuracy}%`;
+      els.kpiIncorrect.textContent = String(totalIncorrect);
+      els.kpiBestStreak.textContent = String(state.bestStreak);
+
+      if (totalAnswered === QUESTIONS.length) {
+        els.summaryHeadline.textContent =
+          accuracy >= 85
+            ? `Outstanding! You completed all 100 questions with ${totalCorrect}/100 (${accuracy}%)`
+            : `All 100 Questions Completed — Final Score: ${totalCorrect}/100 (${accuracy}%)`;
+        els.summarySubtext.textContent =
+          totalIncorrect === 0
+            ? 'Flawless run across every Chapter 10 OOP topic!'
+            : `You missed ${totalIncorrect} question${totalIncorrect === 1 ? '' : 's'}. Click "Review Incorrect Questions" to drill them.`;
+      } else {
+        els.summaryHeadline.textContent = `Chapter 10 OOP Progress (${totalAnswered} of 100 Answered)`;
+        els.summarySubtext.textContent = 'Category-by-category accuracy breakdown so far:';
+      }
+
+      els.summaryReviewIncorrectBtn.disabled = totalIncorrect === 0;
+      els.summaryReviewIncorrectBtn.classList.toggle('opacity-50', totalIncorrect === 0);
+
+      els.categoryBreakdownGrid.innerHTML = '';
+      TOPICS.filter((t) => t.id !== 'ALL').forEach((topic) => {
+        const catQuestions = QUESTIONS.filter((q) => q.category === topic.id);
+        let catCorrect = 0;
+        let catAnswered = 0;
+        catQuestions.forEach((q) => {
+          const chosen = state.selectedAnswers[q.id];
+          if (chosen !== undefined) {
+            catAnswered += 1;
+            if (chosen === q.answerIndex) {
+              catCorrect += 1;
+            }
+          }
+        });
+        const catPct = Math.round((catCorrect / catQuestions.length) * 100);
+
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50/70 dark:bg-slate-800/40';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-sm font-bold text-slate-800 dark:text-slate-100">${topic.label}</span>
+            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${catCorrect}/${catQuestions.length} (${catPct}%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mb-1.5">
+            <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: ${catPct}%"></div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${catAnswered} of ${catQuestions.length} answered</p>
+        `;
+        els.categoryBreakdownGrid.appendChild(card);
+      });
+    }
+
+    function handleSelectOption(question, optionIdx) {
+      if (state.selectedAnswers[question.id] !== undefined) {
+        return;
+      }
+      state.selectedAnswers[question.id] = optionIdx;
+      if (optionIdx === question.answerIndex) {
+        state.currentStreak += 1;
+        if (state.currentStreak > state.bestStreak) {
+          state.bestStreak = state.currentStreak;
+        }
+      } else {
+        state.currentStreak = 0;
+      }
+      renderAll(false);
+    }
+
+    function renderCurrentQuestion(animate = true) {
+      const filtered = getFilteredQuestions();
+
+      if (filtered.length === 0) {
+        els.questionCard.classList.add('hidden');
+        els.emptyFilterState.classList.remove('hidden');
+        return;
+      }
+
+      els.emptyFilterState.classList.add('hidden');
+      els.questionCard.classList.remove('hidden');
+
+      if (state.currentIndexInView >= filtered.length) {
+        state.currentIndexInView = 0;
+      }
+
+      const q = filtered[state.currentIndexInView];
+      const userChoice = state.selectedAnswers[q.id];
+      const isAnswered = userChoice !== undefined;
+      const isCorrect = userChoice === q.answerIndex;
+
+      if (animate) {
+        els.questionCard.classList.remove('animate-fade-in');
+        void els.questionCard.offsetWidth;
+        els.questionCard.classList.add('animate-fade-in');
+      }
+
+      els.qNumberBadge.textContent = `Question #${q.id}`;
+      els.qTopicBadge.textContent = q.categoryLabel;
+
+      if (!isAnswered) {
+        els.qAnsweredStatus.textContent = 'Unanswered';
+        els.qAnsweredStatus.className = 'text-xs font-semibold text-slate-400 dark:text-slate-500';
+      } else if (isCorrect) {
+        els.qAnsweredStatus.textContent = '✓ Correct';
+        els.qAnsweredStatus.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
+      } else {
+        els.qAnsweredStatus.textContent = `✗ Incorrect (Answer: ${OPTION_LETTERS[q.answerIndex]})`;
+        els.qAnsweredStatus.className = 'text-xs font-bold text-rose-600 dark:text-rose-400';
+      }
+
+      els.qPromptText.textContent = q.prompt;
+
+      if (q.code && q.code.trim().length > 0) {
+        els.qCodeContainer.classList.remove('hidden');
+        els.qCodeBlock.textContent = q.code;
+      } else {
+        els.qCodeContainer.classList.add('hidden');
+        els.qCodeBlock.textContent = '';
+      }
+
+      els.optionsContainer.innerHTML = '';
+      q.options.forEach((optionText, idx) => {
+        const letter = OPTION_LETTERS[idx];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isAnswered;
+
+        let cardClasses =
+          'option-card w-full text-left rounded-xl border p-3.5 sm:p-4 flex items-start gap-3.5 ';
+        let badgeClasses =
+          'w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ';
+
+        if (!isAnswered) {
+          cardClasses +=
+            'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 cursor-pointer';
+          badgeClasses +=
+            'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600';
+        } else if (idx === q.answerIndex) {
+          cardClasses +=
+            'border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/50 ring-1 ring-emerald-500';
+          badgeClasses += 'bg-emerald-600 text-white';
+        } else if (idx === userChoice && idx !== q.answerIndex) {
+          cardClasses +=
+            'border-rose-500 bg-rose-50/90 dark:bg-rose-950/50 ring-1 ring-rose-500';
+          badgeClasses += 'bg-rose-600 text-white';
+        } else {
+          cardClasses +=
+            'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900/50 opacity-65';
+          badgeClasses +=
+            'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700';
+        }
+
+        btn.className = cardClasses;
+
+        const badge = document.createElement('span');
+        badge.className = badgeClasses;
+        badge.textContent = letter;
+
+        const textSpan = document.createElement('span');
+        textSpan.className =
+          'text-sm sm:text-[15px] font-medium leading-snug text-slate-800 dark:text-slate-100 flex-1';
+        textSpan.textContent = optionText;
+
+        const statusTag = document.createElement('span');
+        statusTag.className = 'text-xs font-bold shrink-0 self-center';
+        if (isAnswered && idx === q.answerIndex) {
+          statusTag.className += ' text-emerald-600 dark:text-emerald-400';
+          statusTag.textContent = 'Correct';
+        } else if (isAnswered && idx === userChoice && idx !== q.answerIndex) {
+          statusTag.className += ' text-rose-600 dark:text-rose-400';
+          statusTag.textContent = 'Your Pick';
+        }
+
+        btn.appendChild(badge);
+        btn.appendChild(textSpan);
+        if (statusTag.textContent) {
+          btn.appendChild(statusTag);
+        }
+
+        btn.addEventListener('click', () => handleSelectOption(q, idx));
+        els.optionsContainer.appendChild(btn);
+      });
+
+      if (isAnswered) {
+        els.feedbackBox.classList.remove('hidden');
+        if (isCorrect) {
+          els.feedbackBox.className =
+            'rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 p-4 sm:p-5 mt-5 animate-fade-in';
+          els.feedbackIcon.className =
+            'w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shrink-0 mt-0.5';
+          els.feedbackIcon.innerHTML = '&#10003;';
+          els.feedbackHeading.className = 'text-sm font-bold text-emerald-800 dark:text-emerald-300';
+          els.feedbackHeading.textContent = `Correct! (${OPTION_LETTERS[q.answerIndex]})`;
+        } else {
+          els.feedbackBox.className =
+            'rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 p-4 sm:p-5 mt-5 animate-fade-in';
+          els.feedbackIcon.className =
+            'w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center text-sm font-bold shrink-0 mt-0.5';
+          els.feedbackIcon.innerHTML = '&#10007;';
+          els.feedbackHeading.className = 'text-sm font-bold text-rose-800 dark:text-rose-300';
+          els.feedbackHeading.textContent = `Incorrect — You chose ${OPTION_LETTERS[userChoice]}, correct answer is ${OPTION_LETTERS[q.answerIndex]}`;
+        }
+        els.feedbackExplanation.textContent = q.explanation;
+      } else {
+        els.feedbackBox.classList.add('hidden');
+      }
+
+      els.prevBtn.disabled = state.currentIndexInView === 0;
+      els.nextBtn.disabled = state.currentIndexInView >= filtered.length - 1;
+      els.positionIndicator.textContent = `${state.currentIndexInView + 1} / ${filtered.length}`;
+    }
+
+    function renderNavigator() {
+      const filtered = getFilteredQuestions();
+      els.navigatorGrid.innerHTML = '';
+      els.navCountBadge.textContent = `${filtered.length} Qs`;
+
+      filtered.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(q.id);
+        btn.title = `Question #${q.id} (${q.categoryLabel})`;
+
+        const isCurrent = idx === state.currentIndexInView;
+        const chosen = state.selectedAnswers[q.id];
+
+        let classes =
+          'h-8 rounded-lg text-xs font-bold transition flex items-center justify-center border ';
+
+        if (isCurrent) {
+          classes +=
+            'bg-indigo-600 text-white border-indigo-700 ring-2 ring-indigo-300 dark:ring-indigo-500/50';
+        } else if (chosen !== undefined && chosen === q.answerIndex) {
+          classes +=
+            'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/25';
+        } else if (chosen !== undefined && chosen !== q.answerIndex) {
+          classes +=
+            'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/50 hover:bg-rose-500/25';
+        } else {
+          classes +=
+            'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700';
+        }
+
+        btn.className = classes;
+        btn.addEventListener('click', () => {
+          state.currentIndexInView = idx;
+          renderCurrentQuestion(true);
+          renderNavigator();
+        });
+        els.navigatorGrid.appendChild(btn);
+      });
+    }
+
+    function renderAll(animateQuestion = true) {
+      renderTopicFilters();
+      updateStats();
+      renderCurrentQuestion(animateQuestion);
+      renderNavigator();
+    }
+
+    function restartQuiz() {
+      state.selectedAnswers = {};
+      state.currentIndexInView = 0;
+      state.currentStreak = 0;
+      state.bestStreak = 0;
+      state.reviewIncorrectOnly = false;
+      state.showSummary = false;
+      state._autoShownComplete = false;
+      renderAll(true);
+    }
+
+    function activateReviewIncorrect() {
+      state.activeTopic = 'ALL';
+      state.reviewIncorrectOnly = true;
+      state.currentIndexInView = 0;
+      state.showSummary = false;
+      renderAll(true);
+    }
+
+    // Event Listeners
+    els.themeToggleBtn.addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+    });
+
+    els.shuffleBtn.addEventListener('click', toggleShuffle);
+    els.restartBtn.addEventListener('click', restartQuiz);
+
+    els.resultsSummaryBtn.addEventListener('click', () => {
+      state.showSummary = !state.showSummary;
+      renderSummaryPanel();
+    });
+
+    els.closeSummaryBtn.addEventListener('click', () => {
+      state.showSummary = false;
+      renderSummaryPanel();
+    });
+
+    els.reviewIncorrectFilterBtn.addEventListener('click', () => {
+      state.reviewIncorrectOnly = !state.reviewIncorrectOnly;
+      state.currentIndexInView = 0;
+      state.showSummary = false;
+      renderAll(true);
+    });
+
+    els.summaryReviewIncorrectBtn.addEventListener('click', activateReviewIncorrect);
+
+    els.resetFilterToAllBtn.addEventListener('click', () => {
+      state.activeTopic = 'ALL';
+      state.reviewIncorrectOnly = false;
+      state.currentIndexInView = 0;
+      renderAll(true);
+    });
+
+    els.prevBtn.addEventListener('click', () => {
+      if (state.currentIndexInView > 0) {
+        state.currentIndexInView -= 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    });
+
+    els.nextBtn.addEventListener('click', () => {
+      const filtered = getFilteredQuestions();
+      if (state.currentIndexInView < filtered.length - 1) {
+        state.currentIndexInView += 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    });
+
+    // Keyboard shortcuts: 1-4 or A-D to answer, ArrowLeft/ArrowRight to navigate
+    document.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+        return;
+      }
+      const key = e.key.toUpperCase();
+      const filtered = getFilteredQuestions();
+      const currentQ = filtered[state.currentIndexInView];
+
+      const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'A': 0, 'B': 1, 'C': 2, 'D': 3 };
+      if (key in keyMap && currentQ && state.selectedAnswers[currentQ.id] === undefined) {
+        handleSelectOption(currentQ, keyMap[key]);
+      } else if (e.key === 'ArrowRight' && state.currentIndexInView < filtered.length - 1) {
+        state.currentIndexInView += 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      } else if (e.key === 'ArrowLeft' && state.currentIndexInView > 0) {
+        state.currentIndexInView -= 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    });
+
+    initTheme();
+    renderAll(true);
+  </script>
+</body>
+</html>
